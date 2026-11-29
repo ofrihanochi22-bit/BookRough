@@ -111,6 +111,13 @@ export function Community() {
               </LineIcon>
               Settings
             </Link>
+            {/* Every member sees the community's stats (analytics.md §5.1). */}
+            <Link to={`/communities/${ready.id}/stats`} className={CHIP}>
+              <LineIcon>
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+              </LineIcon>
+              Stats
+            </Link>
           </div>
           {/* Keyed by community: the same page instance can show another community
               (Back/Forward, or a post from the Share sheet), and a draft typed for

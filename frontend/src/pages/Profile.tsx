@@ -21,10 +21,11 @@ import { useDisplayNameStatus, type DisplayNameStatus } from '../hooks/useDispla
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { AVATAR_COPY, AvatarImageError, isUploadedAvatar, prepareAvatar } from '../lib/avatarImage';
 import { cleanDisplayName, DISPLAY_NAME_MESSAGES } from '../lib/displayName';
+import { MY_STATS_COPY } from '../lib/statsCopy';
 import { REPLAY_LABEL } from '../lib/tutorialCopy';
 import { useAuthStore, type PublicUser, type StreamingService } from '../stores/auth';
 
-/** A full-width row to another place or flow: the Admin area, the walkthrough replay. */
+/** A full-width row to another place or flow: the Admin area, your stats, the walkthrough replay. */
 const SETTINGS_ROW =
   'flex min-h-14 w-full items-center gap-3 rounded-[22px] bg-surface px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
@@ -71,6 +72,16 @@ export function Profile() {
             </LineIcon>
           </Link>
         )}
+        {/* The caller's own stats (analytics.md §5.3). */}
+        <Link to="/profile/stats" className={SETTINGS_ROW}>
+          <LineIcon>
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+          </LineIcon>
+          <span className="flex-1">{MY_STATS_COPY.rowLabel}</span>
+          <LineIcon className="size-4 text-muted">
+            <path d="M9 5l7 7-7 7" />
+          </LineIcon>
+        </Link>
         {/* Replays the walkthrough; records nothing (onboarding-tutorial.md §5.3). */}
         <button type="button" onClick={() => setReplaying(true)} className={SETTINGS_ROW}>
           <LineIcon>

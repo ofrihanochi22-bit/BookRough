@@ -10,12 +10,14 @@ import { AdminOverviewTab } from './pages/AdminOverview';
 import { AdminSettingsTab } from './pages/AdminSettings';
 import { Community } from './pages/Community';
 import { CommunitySettings } from './pages/CommunitySettings';
+import { CommunityStats } from './pages/CommunityStats';
 import { CompleteProfile } from './pages/CompleteProfile';
 import { CreateCommunity } from './pages/CreateCommunity';
 import { Dashboard } from './pages/Dashboard';
 import { Friends } from './pages/Friends';
 import { InvitePreview } from './pages/InvitePreview';
 import { MyList } from './pages/MyList';
+import { MyStats } from './pages/MyStats';
 import { NotFound } from './pages/NotFound';
 import { Notifications } from './pages/Notifications';
 import { PostDetail } from './pages/PostDetail';
@@ -71,6 +73,7 @@ export function App() {
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/communities/:id" element={<Community />} />
             <Route path="/communities/:id/settings" element={<CommunitySettings />} />
+            <Route path="/communities/:id/stats" element={<CommunityStats />} />
             <Route path="/posts/:postId" element={<PostDetail />} />
             <Route path="/search" element={<Search />} />
             <Route path="/friends" element={<Friends />} />
@@ -78,6 +81,7 @@ export function App() {
             <Route path="/users/:userId" element={<PublicProfile />} />
             <Route path="/my-list" element={<MyList />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/stats" element={<MyStats />} />
           </Route>
           {/* Not-found for everyone who is not an admin (docs/features/admin-panel.md §5.1). */}
           <Route

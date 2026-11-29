@@ -358,3 +358,16 @@
   - Noam scrolls on, opens another post and rates it; the album keeps playing.
   - He taps "Play here" on a SoundCloud set; the player switches to it. He closes it with ✕.
 - **Fail description (Alternative Scenario):** Offline, "Play here" is disabled and reads "Offline". A deleted, private or embed-blocked item shows the platform's own message inside the player, and the post's main button still opens it. On iPhone the platform's player may need its own play button tapped, and locking the screen or switching apps may stop the sound: iOS and the platform decide that, not BookRough. Specified in docs/features/in-app-player.md.
+
+### UC-24: User Views Stats
+
+- **Description:** A user sees stats counted from the posts and ratings that already exist. For a community: its top sharers, top raters, best taste and top-rated songs. For themself: the community they are most active in, the friends they send the most to and get the most from, whose taste they love, who loves theirs, and their top-rated songs.
+- **Pre-conditions:** The user is logged in and has finished onboarding. For a community's stats, they are a current member, whatever their role.
+- **Post-conditions:** Nothing is saved. The figures are all-time and computed when read. A community's people lists show current members only, the personal friend lists current friends only, and nobody else, the admin included, sees a user's personal stats.
+- **Trigger:** "Stats" on a Community Feed, or "Your stats" on My Profile.
+- **Step-by-step scenario (Success):**
+  - Dana opens Friday Jazz and taps Stats.
+  - She sees she is the top sharer with 12 posts, and that Noam has the best taste at 8.7 from 4 ratings.
+  - On My Profile she taps Your stats and sees she sends most of her songs to Noam.
+  - She taps Noam's name and lands on his profile.
+- **Fail description (Alternative Scenario):** Someone outside the community, or a member removed meanwhile, gets the not-found page. A list nobody has contributed to shows one quiet line, never a 0; an average needs 2 ratings for a song and 3 for a person. Offline, the last loaded copy shows, or the offline state. Specified in docs/features/analytics.md.

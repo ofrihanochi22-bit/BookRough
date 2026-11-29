@@ -278,12 +278,12 @@ Scraping a live site in a headless browser takes **3–8 seconds**. That is inhe
 
 ## 8. Frontend screens
 
-The full screen catalog is in [docs/frontend screens.md](<docs/frontend screens.md>) (companion `docs/frontend screens.docx`). **Seventeen screens**, five groups:
+The full screen catalog is in [docs/frontend screens.md](<docs/frontend screens.md>) (companion `docs/frontend screens.docx`). **Nineteen screens**, five groups:
 
 - **Auth & Onboarding**: Welcome (a "Sign in" / "Create account" switch above one Google button), Complete Your Profile.
 - **Main Navigation & Social**: Communities Dashboard (home), Global Search, Friends & Requests, Public User Profile, Recommendations (direct, friend to friend), Notifications (from the bell on Home).
-- **Community & Music**: Community Feed, Create Community, Community Settings & Members, Post Detail / Feedback, Join Community (invite preview).
-- **Personal**: My List (Listen Later), Submit Rating modal, My Profile / Settings.
+- **Community & Music**: Community Feed, Create Community, Community Settings & Members, Post Detail / Feedback, Join Community (invite preview), Community Stats.
+- **Personal**: My List (Listen Later), Submit Rating modal, My Profile / Settings, Your Stats.
 - **Administration**: the Admin screen (users, communities, settings) — admins only (§17).
 
 Registration, Login, Forgot Password, and Create New Password screens were **withdrawn** when email/password auth was dropped (§5).
@@ -309,6 +309,7 @@ The full UC list (UC-1 through UC-20) is in [docs/use cases.md](<docs/use cases.
 - **UC-21 is new**: the in-app notification center — new community posts, direct recommendations, ratings, friend requests and invitations (docs/features/notifications.md). No push, no email.
 - **UC-22 is new**: discussing a recommendation — comments on a post and replies in a flat thread under a review or a comment, with the person replied to notified (docs/features/discussion-threads.md).
 - **UC-23 is new**: listening to a recommendation inside the app — "Play here" on a Bandcamp, SoundCloud or YouTube video post opens the platform's official player in one bar docked above the router, so the song keeps playing across screens; converted songs are out of scope, and background audio on iOS is not guaranteed (docs/features/in-app-player.md).
+- **UC-24 is new**: viewing stats — a community's top sharers, raters, best taste and top-rated songs for every member, and a user's own most active community, friend exchanges and taste, seen only by them. All-time, computed when read, no new table (docs/features/analytics.md).
 - **UC-19 and UC-21 were amended** so the admin can delete a user or a community, whose members are told with a `COMMUNITY_REMOVED` notification (docs/features/admin-delete.md). No new UC number.
 - **UC-9 and UC-19 were amended** for community photos: admins upload one on Create Community or in Settings, and the site admin can remove it (docs/features/community-photo.md). No new UC number.
 - **UC-19 was amended** with Admin → Overview: a read-only page of storage limits, deployments, images, last deletions and app counts, fed by the ops tools' snapshots and by Postgres (docs/features/admin-overview.md). No new UC number.

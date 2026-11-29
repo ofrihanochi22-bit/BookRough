@@ -10,6 +10,15 @@ import { httpError, makeSession, makeUser, networkError, setOnline } from '../te
 import type * as AvatarImage from '../lib/avatarImage';
 import { Profile } from './Profile';
 
+/** My Profile links to other screens (Admin area, Your stats), so it renders in a router. */
+function renderProfile() {
+  return render(
+    <MemoryRouter>
+      <Profile />
+    </MemoryRouter>,
+  );
+}
+
 const api = vi.hoisted(() => ({
   checkDisplayName: vi.fn(),
   updateProfile: vi.fn(),
@@ -78,7 +87,7 @@ beforeEach(() => {
 describe('Profile — render', () => {
   it('shows the current name, service and avatar, with Save disabled until something changes', () => {
     // Act
-    render(<Profile />);
+    renderProfile();
 
     // Assert
     expect(screen.getByRole('heading', { name: 'Your profile' })).toBeInTheDocument();
@@ -94,7 +103,7 @@ describe('Profile — saving', () => {
   it('checks a new name, sends only the name, toasts and updates the store', async () => {
     // Arrange
     api.updateProfile.mockResolvedValue(sessionWith({ displayName: 'Ofri H' }));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.clear(nameInput());
@@ -113,7 +122,7 @@ describe('Profile — saving', () => {
   it('sends only the service when only the service changed', async () => {
     // Arrange
     api.updateProfile.mockResolvedValue(sessionWith({ preferredService: 'DEEZER' }));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('radio', { name: 'Deezer' }));
@@ -128,7 +137,7 @@ describe('Profile — saving', () => {
   it('keeps Save disabled for a name the live check reports taken', async () => {
     // Arrange
     api.checkDisplayName.mockResolvedValue({ available: false, reason: 'taken' });
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.clear(nameInput());
@@ -142,7 +151,7 @@ describe('Profile — saving', () => {
   it('says the check will run on Save when the live check itself fails', async () => {
     // Arrange
     api.checkDisplayName.mockRejectedValue(networkError());
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.clear(nameInput());
@@ -157,7 +166,7 @@ describe('Profile — saving', () => {
   it('shows a 409 on the name line and keeps the typed values', async () => {
     // Arrange
     api.updateProfile.mockRejectedValue(httpError(409, DISPLAY_NAME_MESSAGES.taken));
-    render(<Profile />);
+    renderProfile();
     await userEvent.clear(nameInput());
     await userEvent.type(nameInput(), 'Dana');
     await screen.findByText('✓ Available');
@@ -181,7 +190,7 @@ describe('Profile — saving', () => {
   it('shows any other failure inline above Save, and Save comes back', async () => {
     // Arrange
     api.updateProfile.mockRejectedValue(networkError());
-    render(<Profile />);
+    renderProfile();
     await userEvent.click(screen.getByRole('radio', { name: 'Deezer' }));
 
     // Act
@@ -200,7 +209,7 @@ describe('Profile — avatar', () => {
     // Arrange
     signedInAs({ profilePictureUrl: PHOTO });
     api.updateProfile.mockResolvedValue(sessionWith({ profilePictureUrl: null }));
-    render(<Profile />);
+    renderProfile();
     expect(photo()).toHaveAttribute('src', PHOTO);
     expect(
       screen.getByText('Your Google photo will be deleted from BookRough.'),
@@ -219,7 +228,7 @@ describe('Profile — avatar', () => {
     // Arrange
     signedInAs({ profilePictureUrl: PHOTO });
     api.updateProfile.mockRejectedValue(httpError(500, 'Something went wrong.'));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Use generated avatar' }));
@@ -232,7 +241,7 @@ describe('Profile — avatar', () => {
   it('re-chooses the Google photo with a fresh credential', async () => {
     // Arrange
     api.chooseGooglePhoto.mockResolvedValue(sessionWith({ profilePictureUrl: PHOTO }));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
@@ -252,7 +261,7 @@ describe('Profile — avatar', () => {
   ])('shows the server message for %s and keeps the avatar', async (_label, error) => {
     // Arrange
     api.chooseGooglePhoto.mockRejectedValue(error);
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
@@ -267,7 +276,7 @@ describe('Profile — avatar', () => {
 
   it('shows the popup message when the Google popup fails', async () => {
     // Arrange
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Close Google popup' }));
@@ -285,7 +294,7 @@ describe('Profile — offline', () => {
     // Arrange
     setOnline(false);
     signedInAs({ profilePictureUrl: PHOTO });
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('radio', { name: 'Deezer' }));
@@ -309,7 +318,7 @@ describe('Profile — offline', () => {
     setOnline(false);
 
     // Act
-    render(<Profile />);
+    renderProfile();
 
     // Assert
     expect(screen.getByText('Connect to change your avatar.')).toBeInTheDocument();
@@ -322,7 +331,7 @@ describe('Profile — sign out', () => {
     // Arrange
     api.logout.mockResolvedValue(undefined);
     rememberPendingInvite('/invite/abc');
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
@@ -344,7 +353,7 @@ describe('Profile — sign out', () => {
   it('keeps the session when signing out fails, and the button returns', async () => {
     // Arrange
     api.logout.mockRejectedValue(networkError());
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
@@ -375,7 +384,7 @@ describe('Profile — admin link', () => {
 
   it('shows nothing of the sort to everyone else', () => {
     // Act
-    render(<Profile />);
+    renderProfile();
 
     // Assert
     expect(screen.queryByRole('link', { name: /Admin area/ })).not.toBeInTheDocument();
@@ -395,7 +404,7 @@ describe('Profile — upload a photo', () => {
     const prepared = new Blob(['webp'], { type: 'image/webp' });
     api.prepareAvatar.mockResolvedValue(prepared);
     api.uploadAvatar.mockResolvedValue(sessionWith({ profilePictureUrl: UPLOADED }));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.upload(picker(), file());
@@ -413,7 +422,7 @@ describe('Profile — upload a photo', () => {
     // Arrange
     signedInAs();
     api.prepareAvatar.mockReturnValue(new Promise(() => {}));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.upload(picker(), file());
@@ -427,7 +436,7 @@ describe('Profile — upload a photo', () => {
     signedInAs();
     api.prepareAvatar.mockResolvedValue(new Blob(['x'], { type: 'image/webp' }));
     api.uploadAvatar.mockRejectedValue(httpError(422, UNSUPPORTED));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.upload(picker(), file());
@@ -441,7 +450,7 @@ describe('Profile — upload a photo', () => {
     signedInAs();
     const { AvatarImageError } = await import('../lib/avatarImage');
     api.prepareAvatar.mockRejectedValue(new AvatarImageError('That image is too large.'));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.upload(picker(), file());
@@ -457,7 +466,7 @@ describe('Profile — upload a photo', () => {
     signedInAs();
 
     // Act
-    render(<Profile />);
+    renderProfile();
 
     // Assert
     expect(picker()).toBeDisabled();
@@ -467,7 +476,7 @@ describe('Profile — upload a photo', () => {
     // Arrange
     signedInAs({ profilePictureUrl: UPLOADED });
     api.updateProfile.mockResolvedValue(sessionWith({ profilePictureUrl: null }));
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Use generated avatar' }));
@@ -478,11 +487,25 @@ describe('Profile — upload a photo', () => {
   });
 });
 
+/** The way into Your stats — docs/features/analytics.md §5.3. */
+describe('Profile — Your stats', () => {
+  it('links to Your stats', () => {
+    // Act
+    renderProfile();
+
+    // Assert
+    expect(screen.getByRole('link', { name: 'Your stats' })).toHaveAttribute(
+      'href',
+      '/profile/stats',
+    );
+  });
+});
+
 /** The walkthrough replay — docs/features/onboarding-tutorial.md §5.3. */
 describe('Profile — How BookRough works', () => {
   it('replays the walkthrough without recording anything', async () => {
     // Arrange
-    render(<Profile />);
+    renderProfile();
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'How BookRough works' }));
