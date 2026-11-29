@@ -61,8 +61,13 @@ const SQUIGLY_URL = 'https://squigly.link/';
 export const LAUNCH_ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
 export const BLOCKED_RESOURCES = new Set(['image', 'stylesheet', 'font', 'media']);
 
-// squigly.link selectors. Checked against the live site on 2026-10-04.
-const INPUT_SELECTOR = 'input[placeholder="Paste a track or album link"]';
+// squigly.link selectors. Checked against the live site on 2026-10-04; the
+// input re-checked on 2026-11-29.
+// The link field's placeholder changed from "Paste a track or album link" to
+// "Find a song or paste a link" (by 2026-11-27, when the nightly live E2E test
+// first failed). Matching any placeholder that mentions a link, in any case,
+// keeps both wordings working.
+const INPUT_SELECTOR = 'input[placeholder*="link" i]';
 const SUBMIT_SELECTOR = 'button:has-text("Create link")';
 /**
  * A result page: `/song/<artist>/<title>`, `/album/…`, or — for some links,

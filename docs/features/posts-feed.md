@@ -222,7 +222,7 @@ Playlists, artists, podcasts, episodes, users and home pages fail the shape chec
 How it reads the page (selectors confined to this file):
 
 1. Launch Chromium with `--no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage`; block `image`, `stylesheet`, `font`, `media` requests.
-2. Open `https://squigly.link`, fill the "Paste a track or album link" input, click **Create link**.
+2. Open `https://squigly.link`, fill the link input (its placeholder read "Paste a track or album link" until late November 2026 and now reads "Find a song or paste a link"; the scraper matches any placeholder that mentions a link), click **Create link**.
 3. squigly converts by itself as soon as the link is filled in (the button then disappears; pressing it is only a 2 s fallback). Wait (≤ 8 s) for one of two answers: the result page (URL `/song/…` or `/album/…`) → continue; the text "could not be found" → `not_found`. squigly's other inline messages ("We couldn't reach … just now") are not interpreted: no answer within the limit is `unavailable`. On a result page, wait (≤ 8 s) for the first service link, which renders a moment after the metadata.
 4. Read metadata from the page's `application/ld+json` (`MusicRecording` / `MusicAlbum`: `name`, `byArtist.name`, `image`), falling back to `og:title` / `og:image`.
 5. Read links from the result anchors, mapping each **by its href's host** (not by CSS class or label) to a `StreamingService`; unknown hosts (Amazon, SoundCloud) are ignored.

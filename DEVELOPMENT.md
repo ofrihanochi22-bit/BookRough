@@ -4075,7 +4075,7 @@ cd frontend && npx vitest run src/stores/autoRetry src/lib/autoRetry src/compone
 
 ### Step 6.1z17 — Community and personal stats (Phase 6 — UC-24, new)
 
-Status: 🟡 In review (PR open, not merged)
+Status: ✅ Done (merged in PR #113)
 Branch: feat/analytics
 Spec: docs/features/analytics.md
 
@@ -4154,6 +4154,38 @@ cd backend && npx vitest run --config vitest.integration.config.ts src/routes/st
 
 ```bash
 cd frontend && npx vitest run src/pages/CommunityStats src/pages/MyStats src/pages/Community.test src/pages/Profile.test
+```
+
+### Step 6.1z18 — squigly.link renamed its link field (Phase 6, a fix to UC-11's converter)
+
+Status: 🟡 In review (PR open, not merged)
+Branch: fix/scraper-input-selector
+
+Goal: from about 2026-11-27, every conversion in production timed out and every new post was saved pending. The nightly `test:e2e` (the live squigly test) went red on 2026-11-27 and 2026-11-28; it runs only on the schedule, so pushes stayed green. The cause: squigly.link renamed its link field's placeholder from "Paste a track or album link" to "Find a song or paste a link", so `page.fill` found no input. The result page and its service links are unchanged.
+
+What I did:
+
+- `backend/src/services/linkScraper.service.ts`: `INPUT_SELECTOR` is now `input[placeholder*="link" i]`, which matches both wordings. Checked against the live site: the real converter turned the live test's track into a converted song in 1.9 s (it timed out after 13.7 s before the fix).
+- `docs/features/posts-feed.md` §4's manual check names both placeholders.
+
+How to view & test:
+
+```bash
+cd backend && npm run dev
+```
+
+```bash
+cd frontend && npm run dev
+```
+
+Open `http://localhost:5173/`, sign in, and in a community post `https://open.spotify.com/track/4u7EnebtmKWzUH433cf5Qv`. It converts to Bohemian Rhapsody, with "Open in …" for your service, instead of saving as pending.
+
+The nightly `main.yml` run drives the real squigly.link (`RUN_LIVE_E2E=1`); its live test should be green again on the first night after the merge.
+
+Tests:
+
+```bash
+cd backend && npx vitest run src/services/linkScraper
 ```
 
 ### Step 6.3a — Deployment storage (Phase 6, a fix to Step 6.3)
