@@ -18,6 +18,7 @@ import {
 } from '../controllers/invitation.controller.js';
 import { deletePhoto, getPhoto, putPhoto } from '../controllers/communityPhoto.controller.js';
 import { create as createPost, list as listPosts } from '../controllers/post.controller.js';
+import { communityStats } from '../controllers/stats.controller.js';
 import { imageBody } from '../middleware/imageBody.js';
 import { conversionLimit, outreachLimit } from '../middleware/rateLimits.js';
 import { requireAuth } from '../middleware/requireAuth.js';
@@ -35,6 +36,7 @@ communitiesRouter.put('/:id/photo', requireAuth, outreachLimit, imageBody, putPh
 communitiesRouter.delete('/:id/photo', requireAuth, deletePhoto);
 communitiesRouter.get('/:id/photo', requireAuth, getPhoto);
 communitiesRouter.get('/:id/members', requireAuth, members);
+communitiesRouter.get('/:id/stats', requireAuth, communityStats);
 // Registered before '/:id/members/:userId', so "me" is never read as a user id.
 communitiesRouter.delete('/:id/members/me', requireAuth, leave);
 communitiesRouter.delete('/:id/members/:userId', requireAuth, remove);

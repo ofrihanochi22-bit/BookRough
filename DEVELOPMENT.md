@@ -4073,6 +4073,89 @@ cd backend && npx vitest run --config vitest.integration.config.ts src/routes/po
 cd frontend && npx vitest run src/stores/autoRetry src/lib/autoRetry src/components/PostCard src/api
 ```
 
+### Step 6.1z17 — Community and personal stats (Phase 6 — UC-24, new)
+
+Status: 🟡 In review (PR open, not merged)
+Branch: feat/analytics
+Spec: docs/features/analytics.md
+
+Goal: before this step, the only analytics were Admin → Overview's anonymous app-open counts. After it, every member can open a community's Stats screen. It shows who shares the most, who rates the most, whose taste the community rates highest, and which songs it rated highest. Every user can open Your stats to see where they're most active, which friends they exchange the most recommendations with, whose taste they love, who loves theirs, and their totals. Every figure is all-time and computed when read. Nothing new is stored.
+
+What I did:
+
+- **No schema change.** Every figure comes from `posts`, `ratings`, `community_members` and `friends`.
+- **Backend:**
+  - `services/statsRanking.ts` holds the shared rules, pure, with no Prisma:
+    - counts per key, so a 0 is never ranked;
+    - averages from a minimum (2 ratings for a song, 3 for a person), rounded to one decimal;
+    - up to three places, with equal values sharing a rank (1, 1, 3). Ties order by more ratings, then whoever reached the value first.
+  - `services/stats.service.ts`:
+    - `getCommunityStats` runs `requireMember` first, so a non-member gets the usual `404`.
+    - `getMyStats` runs `requireOnboarded`.
+    - Both read narrow selects and combine them in TypeScript; there's no raw SQL.
+    - The people lists rank current members or current friends only. A leaver's posts still count in the community summary and in Top-rated songs.
+  - `utils/statsViews.ts` serialises a song (`StatsPost`) and a community field by field. People go through the existing `toMemberUser`.
+  - `controllers/stats.controller.ts` serves `GET /api/communities/:id/stats` (in `routes/communities.ts`) and `GET /api/users/me/stats` (in `routes/users.ts`, before `/:userId`).
+- **Frontend:**
+  - `api/stats.ts` holds the two calls. Neither uses a client cache key: any post or rating changes the figures, so both screens read fresh on every visit. Offline, the service worker's network-first cache still serves the last copy.
+  - `lib/statsCopy.ts` holds every string. `components/StatsParts.tsx` has the summary cards, the titled sections, and the ranked person, song and community rows.
+  - `pages/CommunityStats.tsx` is at `/communities/:id/stats`, opened from a new "Stats" chip beside "Settings" on the Community Feed. A `404` shows the not-found page.
+  - `pages/MyStats.tsx` is at `/profile/stats`, opened from a new "Your stats" row on My Profile.
+  - Both screens have a skeleton, a quiet line per empty section, a single line when there's nothing at all, and the error state with Try again.
+- **Docs:**
+  - The spec.
+  - UC-24 in `docs/use cases.md` and `.docx`.
+  - Screens 3.6 and 4.4, plus the Community Feed and My Profile lines, in `docs/frontend screens.md` and `.docx`.
+  - CLAUDE.md §8 (nineteen screens) and §9 (UC-24).
+- **`/code-review` (high)**, 5 findings, all fixed:
+  - Your stats hid a user's data when they had only received songs.
+  - The community thumbnail took the row's whole width.
+  - A song's average crowded its title at 375px; it now sits under the artist. A check in the real app found the same with a community's caption, fixed the same way.
+  - The rank used an `aria-label` on a plain span; it's now hidden text.
+  - UC-24 and the new screens were missing from the dual-file docs.
+- **`/security-review`**: no findings.
+  - Membership is checked before any read.
+  - Personal stats are never addressed by id.
+  - Only `id`, `displayName` and `profilePictureUrl` leave the server for a person.
+  - Every aggregated rating is one the caller can already see.
+- Existing Profile tests now render My Profile inside a router, because its new row is a link.
+
+How to view & test:
+
+```bash
+docker compose up -d
+```
+
+```bash
+cd backend && npm run dev
+```
+
+```bash
+cd frontend && npm run dev
+```
+
+Open `http://localhost:5173/` and sign in. For full lists, load the mock data first (`cd backend && npx tsx scripts/mock-data/seed.ts`, docs/manual-tests/mock-data/README.md).
+
+1. Open a community and tap **Stats** beside Settings. You see the community's name and three figures: Posts, Ratings, Average rating. Then come Top sharers, Top raters, Best taste and Top-rated songs, up to three rows each.
+2. Tap a name: their profile opens. Tap a song: Post Detail opens.
+3. In a community with no ratings, Best taste reads "Needs 3 ratings on someone's posts." and Top-rated songs reads "Needs a song with 2 ratings." Rate one post twice (as two members) and it appears under Top-rated songs.
+4. Open `/communities/<a community you're not in>/stats`: the not-found page.
+5. Profile → **Your stats**. You see Sent, Rated, Average you give and Average you get, then six lists. Send a friend a song from Friends: "You send most to" counts it. Unfriend them: they leave the friend lists.
+
+Tests:
+
+```bash
+cd backend && npx vitest run src/services/stats src/services/statsRanking
+```
+
+```bash
+cd backend && npx vitest run --config vitest.integration.config.ts src/routes/stats
+```
+
+```bash
+cd frontend && npx vitest run src/pages/CommunityStats src/pages/MyStats src/pages/Community.test src/pages/Profile.test
+```
+
 ### Step 6.3a — Deployment storage (Phase 6, a fix to Step 6.3)
 
 Status: ✅ Done (post-merge checks S1–S5 in the spec)

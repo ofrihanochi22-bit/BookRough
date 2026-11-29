@@ -191,6 +191,20 @@ describe('Community page — owner and settings', () => {
     // Assert
     expect(await screen.findByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
+
+  it("links every member to the community's stats (analytics.md §5.1)", async () => {
+    // Arrange
+    getCommunity.mockResolvedValue(makeCommunity({ id: ID, myRole: 'MEMBER', memberCount: 2 }));
+
+    // Act
+    renderCommunity();
+
+    // Assert
+    expect(await screen.findByRole('link', { name: 'Stats' })).toHaveAttribute(
+      'href',
+      `/communities/${ID}/stats`,
+    );
+  });
 });
 
 describe('Community page — losing access', () => {
