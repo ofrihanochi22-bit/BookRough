@@ -113,7 +113,7 @@ Rows that A or B created during the session that touch no mock row (for example,
 
 ## 6. Production log
 
-| Date       | Action                                                            | Result                                                                                                   |
-| ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 2026-11-22 | `seed.sql` on Neon `production` through the connector (README §1) | done: 14 users, 8 communities, 83 posts, 123 ratings, 23 comments, 83 notifications; real rows untouched |
-| —          | `remove.sql` before the site goes to real users                   | pending                                                                                                  |
+| Date       | Action                                                                                              | Result                                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-22 | `seed.sql` on Neon `production` through the connector (README §1)                                   | done: 14 users, 8 communities, 83 posts, 123 ratings, 23 comments, 83 notifications; real rows untouched                                                                          |
+| 2026-11-29 | `remove.sql` on Neon `production` through the connector, one transaction, after the developer's yes | done: 0 mock posts, communities or users left; 6 real posts, 2 users and 1 community remain (checked first: no real post sat in a mock community or was addressed to a mock user) |
