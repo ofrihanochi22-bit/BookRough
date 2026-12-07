@@ -79,7 +79,7 @@ Done since the pause ended on 2026-11-11:
 
 Still open:
 
-- [ ] Step 6.4 checks P2–P7 and Step 6.2 checks O1–O9 (§3). Done on 2026-12-07: P3, P4, P6, O1–O6, O8, O9 and P2's laptop half; P5 is void (registry pruning withdrawn). Owed: P2 on the iPhone over cellular, P7 (on a failed scheduled run), O7 (the update bar, at the next merge).
+- [ ] Step 6.4 checks P2–P7 and Step 6.2 checks O1–O9 (§3). Done on 2026-12-07: P2, P3, P4, P6, O1–O6, O8 and O9; P5 is void (registry pruning withdrawn). Owed: P7 (on a failed scheduled run), O7 (the update bar, at the next merge).
 - [ ] Finding from O3 (2026-12-07): a post made just before going offline is missing from the offline feed — posting never re-reads the feed, so the saved copy predates it. Not fixed yet.
 - [x] **Step 6.3 check P10** (2026-12-07): Neon 32.9 MB of 1 GB and about 0.2 of 100 CU-hours; Vercel Fluid Active CPU 48.3%, Provisioned Memory 48%, invocations 0.3%.
 - [ ] Delete the obsolete GitHub variable `PRUNE_IMAGES`, if it was ever created.
