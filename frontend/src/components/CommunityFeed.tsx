@@ -288,13 +288,23 @@ function CollapsibleComposer({ communityId, online, onGone, onPosted }: Collapsi
           ref={pill}
           type="button"
           onClick={() => toggle(true)}
-          className="flex min-h-12 w-full items-center gap-3 rounded-full bg-surface px-5 text-left text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-12 w-full items-center gap-3 rounded-full bg-accent ps-5 pe-2 text-left text-sm font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <LineIcon>
             <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
             <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
           </LineIcon>
-          Share a song or album
+          <span className="flex-1">Share a song or album</span>
+          {/* The "+" circle (share-button-accent.md §2): decorative, the label names the button. */}
+          <span
+            aria-hidden="true"
+            data-testid="share-pill-plus"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-on-accent text-accent"
+          >
+            <LineIcon>
+              <path d="M12 5v14M5 12h14" />
+            </LineIcon>
+          </span>
         </button>
       )}
       <div ref={panel} hidden={!open} className="relative rounded-[22px] bg-surface p-4">

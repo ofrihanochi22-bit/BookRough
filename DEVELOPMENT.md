@@ -4158,7 +4158,7 @@ cd frontend && npx vitest run src/pages/CommunityStats src/pages/MyStats src/pag
 
 ### Step 6.1z18 — squigly.link renamed its link field (Phase 6, a fix to UC-11's converter)
 
-Status: 🟡 In review (PR open, not merged)
+Status: ✅ Done (PR #114)
 Branch: fix/scraper-input-selector
 
 Goal: from about 2026-11-27, every conversion in production timed out and every new post was saved pending. The nightly `test:e2e` (the live squigly test) went red on 2026-11-27 and 2026-11-28; it runs only on the schedule, so pushes stayed green. The cause: squigly.link renamed its link field's placeholder from "Paste a track or album link" to "Find a song or paste a link", so `page.fill` found no input. The result page and its service links are unchanged.
@@ -4187,6 +4187,39 @@ Tests:
 ```bash
 cd backend && npx vitest run src/services/linkScraper
 ```
+
+### Step 6.1z19 — An accent "Share a song or album" button (Phase 6 — UC-11 presentation)
+
+Status: 🟡 In review (PR open, not merged)
+Branch: feat/share-button-accent
+Spec: docs/features/share-button-accent.md
+
+Goal: during the 2026-12-07 production checks the developer found that the collapsed composer on the Community Feed did not read as a button: a white pill in muted text, the same white as the post cards under it.
+
+What I did:
+
+- `frontend/src/components/CommunityFeed.tsx` (`CollapsibleComposer`): the pill is now a solid `accent` button with `on-accent` text, the link icon, and a 32px "+" circle at its end (`on-accent` background, `accent` sign, `aria-hidden`). The developer picked this from mockups: B's layout from three options, in the accent color rather than the two other colors offered. The height stays 48px; the focus ring is `outline-ink`, since an accent ring would vanish on an accent fill. It follows the admin's palette and dark mode through the existing tokens.
+- `docs/features/share-button-accent.md` (new) and `docs/features/ui-redesign.md` §5.2 (the pill's description).
+- Review: `/code-review` found 2 nits, both fixed: the label weight now matches the other primary buttons (`font-semibold`), and a test covers the new look.
+
+How to view & test:
+
+```bash
+docker compose up -d
+cd backend && npm run dev
+cd frontend && npm run dev
+```
+
+Open `http://localhost:5173/`, sign in, open any community at 375px width: the "Share a song or album" button is filled with the accent color, with a "+" circle at its right end. Tapping it still opens the composer with the cursor in the link field. In Admin → Settings, switch the accent to orange or blue: the button follows.
+
+Tests:
+
+```bash
+cd frontend && npx vitest run src/components/CommunityFeed.test.tsx
+cd frontend && npm run test:unit
+```
+
+---
 
 ### Step 6.3a — Deployment storage (Phase 6, a fix to Step 6.3)
 
