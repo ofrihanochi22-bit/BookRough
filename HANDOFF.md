@@ -79,8 +79,8 @@ Done since the pause ended on 2026-11-11:
 
 Still open:
 
-- [ ] Step 6.4 checks P2–P7 and Step 6.2 checks O1–O9 (§3).
-- [ ] **Step 6.3 check P10, overdue since 2026-10-18:** check Neon usage against its free quotas.
+- [ ] Step 6.4 checks P2–P7 and Step 6.2 checks O1–O9 (§3). Done on 2026-12-07: P4, O9 and P2's laptop half; P5 is void (registry pruning withdrawn). Owed: P2 on the iPhone over cellular, P3, P6, P7, O1–O8.
+- [ ] **Step 6.3 check P10:** the Neon part passed on 2026-12-07 (32.9 MB of 1 GB, about 0.2 of 100 CU-hours); the Vercel part is still owed (`/vercel-usage`).
 - [ ] Delete the obsolete GitHub variable `PRUNE_IMAGES`, if it was ever created.
 - [ ] Claude will ask before making `checks / secrets` a required check in branch protection.
 
