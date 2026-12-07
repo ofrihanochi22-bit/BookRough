@@ -98,6 +98,22 @@ describe('CommunityFeed', () => {
     expect(screen.getByRole('button', { name: 'Share a song or album' })).toBeVisible();
   });
 
+  it('shows the collapsed composer as an accent button with a "+" circle', async () => {
+    // Arrange
+    listPosts.mockResolvedValue({ posts: [post(1)], nextCursor: null });
+
+    // Act
+    renderFeed();
+
+    // Assert (share-button-accent.md §7)
+    const pill = await screen.findByRole('button', { name: 'Share a song or album' });
+    expect(pill).toHaveClass('bg-accent', 'text-on-accent', 'min-h-12');
+    expect(pill).not.toHaveClass('bg-surface');
+    const plus = within(pill).getByTestId('share-pill-plus');
+    expect(plus).toHaveAttribute('aria-hidden', 'true');
+    expect(plus).toHaveClass('bg-on-accent', 'text-accent');
+  });
+
   it("renders posts with the viewer's own service", async () => {
     // Arrange
     listPosts.mockResolvedValue({ posts: [post(1)], nextCursor: null });
