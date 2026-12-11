@@ -4190,7 +4190,7 @@ cd backend && npx vitest run src/services/linkScraper
 
 ### Step 6.1z19 — An accent "Share a song or album" button (Phase 6 — UC-11 presentation)
 
-Status: 🟡 In review (PR open, not merged)
+Status: ✅ Done (PR #118)
 Branch: feat/share-button-accent
 Spec: docs/features/share-button-accent.md
 
@@ -4216,6 +4216,41 @@ Tests:
 
 ```bash
 cd frontend && npx vitest run src/components/CommunityFeed.test.tsx
+cd frontend && npm run test:unit
+```
+
+---
+
+### Step 6.1z20 — A new post shows in the offline feed (Phase 6 — UC-11, a fix to Step 6.2's O3)
+
+Status: 🟡 In review (PR open, not merged)
+Branch: fix/offline-feed-new-post
+Spec: docs/features/offline-feed-new-post.md
+
+Goal: check O3 (2026-12-07) found that a post made just before going offline was missing from the offline feed. Posting removed the client cache's copy of the feed, and the service worker's saved GET predated the post. Offline, NetworkFirst served that old answer as a success.
+
+What I did:
+
+- `frontend/src/api/posts.ts`: after `createPost` succeeds, `refreshFeedCopy` re-reads the community's first feed page once, in the background. The answer passes through the service worker, which saves it for offline read, and is stored under `feed:<id>` in the persisted client cache. The sequence is taken after the post's own invalidation, so a later write (a delete, a sign-out) still wins. A failed re-read is ignored. It covers the feed's composer and the Share sheet, which both call `createPost`. Nothing on screen changes.
+- `frontend/src/api/posts.test.ts`: four tests — the re-read is stored, a failed re-read doesn't fail the post, a later invalidation drops the answer, and a failed post doesn't re-read.
+- `docs/features/offline-feed-new-post.md` (new).
+- Review: `/code-review` found 2 nits, both kept as they are: a Share-sheet post to the open feed costs one extra GET, and a post to a feed never opened now persists that feed. Both are intended.
+- Out of scope: other writes (rate, bookmark, comment) can leave the offline copy stale the same way.
+
+How to view & test:
+
+```bash
+docker compose up -d
+cd backend && npm run dev
+cd frontend && npm run build && npm run preview
+```
+
+The service worker runs only in a production build. Open the preview URL, sign in and open a community. Post a link. In DevTools → Application → Cache Storage → `api`, the `/api/communities/<id>/posts` entry now includes the new post. Go offline in DevTools → Network and reload: the feed shows the new post at the top. On the iPhone after the merge, repeat O3: post, close the app fully, turn on airplane mode, relaunch, and the post is there.
+
+Tests:
+
+```bash
+cd frontend && npx vitest run src/api/posts.test.ts
 cd frontend && npm run test:unit
 ```
 
@@ -4287,7 +4322,7 @@ Tasks:
 - [x] Frontend: The update bar when a new version is waiting.
 - [x] Review: `/code-review` (7 findings, all fixed) and `/security-review` (no findings).
 - [x] Tests: unit, component, contract and E2E per spec §7.
-- [x] Tests: Manual — airplane mode on a real iPhone, O1–O6 and O8, on production (2026-12-07, developer): all passed. O1 was already met (the app was installed and signed in). One finding from O3: a post made just before going offline is missing from the offline feed, because posting adds it to the open screen only and never re-reads the feed, so the saved copy is the one from before the post. Open, not yet fixed.
+- [x] Tests: Manual — airplane mode on a real iPhone, O1–O6 and O8, on production (2026-12-07, developer): all passed. O1 was already met (the app was installed and signed in). One finding from O3: a post made just before going offline is missing from the offline feed, because posting adds it to the open screen only and never re-reads the feed, so the saved copy is the one from before the post. Fixed in Step 6.1z20 (docs/features/offline-feed-new-post.md); O3 is to be repeated on the iPhone after the merge.
 - [ ] Tests: Manual — at the next merge into `main`, confirm the update bar appears (O7).
 - [x] Tests: O9 (2026-12-07) — `/sw.js` on production is served with `cache-control: public, max-age=0, must-revalidate`.
 

@@ -2,7 +2,7 @@ import type { StreamingService } from '../stores/auth';
 import { api, type SuccessBody } from './client';
 import type { MemberUser } from './membership';
 import { cacheKeys as K, cachePrefixes as P } from '../lib/cacheKeys';
-import { invalidate } from '../lib/requestCache';
+import { cacheSequence, invalidate, setCached } from '../lib/requestCache';
 
 /**
  * Requests that run a conversion wait longer than the client's usual 15 s: the
@@ -88,7 +88,26 @@ export async function createPost(communityId: string, input: NewPost): Promise<P
     { skipErrorToast: true, timeout: CONVERSION_REQUEST_TIMEOUT_MS },
   );
   invalidate([K.feed(communityId), P.profile, P.profileRatings]);
+  void refreshFeedCopy(communityId);
   return response.data.data.post;
+}
+
+/**
+ * Re-reads the feed's first page once after a post, in the background, so both
+ * saved copies hold the new post: the service worker's `api` cache, which
+ * answers this GET offline, and the persisted client cache
+ * (docs/features/offline-feed-new-post.md §2). The sequence is taken after the
+ * post's own invalidation, so a later write still wins. A failure changes
+ * nothing: the post itself already succeeded.
+ */
+async function refreshFeedCopy(communityId: string): Promise<void> {
+  const startedAt = cacheSequence();
+  try {
+    const page = await listPosts(communityId);
+    setCached(K.feed(communityId), page, true, startedAt);
+  } catch {
+    // Offline or access lost: the next online visit re-reads the feed anyway.
+  }
 }
 
 /** The feed shows an inline retry on failure, so no toast. */
