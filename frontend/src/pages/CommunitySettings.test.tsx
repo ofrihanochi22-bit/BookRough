@@ -477,6 +477,56 @@ describe('CommunitySettings — editing details', () => {
       'community-name-error',
     );
   });
+  it('shows a failed save that is not about a field above the form, and keeps the edit', async () => {
+    // Arrange
+    seenAs('ADMIN');
+    api.updateCommunity.mockRejectedValue(httpError(409, 'Someone else changed this first.'));
+    renderSettings();
+    await userEvent.type(await screen.findByLabelText('Name'), ' Club');
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this first.');
+    expect(screen.getByLabelText('Name')).toHaveValue('Friday Jazz Club');
+    expect(api.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('says the server is unreachable when the save gets no answer', async () => {
+    // Arrange
+    seenAs('ADMIN');
+    api.updateCommunity.mockRejectedValue(networkError());
+    renderSettings();
+    await userEvent.type(await screen.findByLabelText('Name'), ' Club');
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Can't reach the server. Check your connection and try again.",
+    );
+  });
+});
+
+describe('CommunitySettings — member action failures', () => {
+  it('shows a failed Make admin above the members and leaves the roles as they were', async () => {
+    // Arrange
+    seenAs('OWNER');
+    api.changeRole.mockRejectedValue(httpError(409, 'Mia already left.'));
+    renderSettings();
+    await openActions('Mia');
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Make admin' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mia already left.');
+    expect(
+      within(screen.getByRole('list', { name: 'Members' })).getByText('Mia'),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('CommunitySettings — loading and errors', () => {

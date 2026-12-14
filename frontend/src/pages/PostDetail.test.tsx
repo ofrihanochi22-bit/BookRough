@@ -430,6 +430,22 @@ describe('PostDetail — discussion (discussion-threads.md §7)', () => {
     expect(box).toHaveValue('');
   });
 
+  it('sends a comment once when the form is submitted again while it is in flight', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    comments.addComment.mockReturnValue(new Promise(() => undefined));
+    renderDetail();
+    const box = await within(await ready()).findByLabelText('Add a comment');
+    await user.type(box, 'Great pick');
+    await user.click(within(discussion()).getByRole('button', { name: 'Send' }));
+
+    // Act
+    fireEvent.submit(box.closest('form')!);
+
+    // Assert
+    expect(comments.addComment).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the draft and shows the reason when sending fails', async () => {
     // Arrange
     const user = userEvent.setup();

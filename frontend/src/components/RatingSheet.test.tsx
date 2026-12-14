@@ -86,6 +86,20 @@ describe('RatingSheet (rate-post.md §5.2)', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Rating submitted');
   });
 
+  it('sends once when the form is submitted again while the first request is in flight', async () => {
+    // Arrange — Enter in the comment field submits the form even with the button disabled.
+    ratePost.mockReturnValue(new Promise<void>(() => undefined));
+    renderSheet();
+    await userEvent.click(screen.getByRole('radio', { name: '7 out of 10' }));
+    await userEvent.click(submit());
+
+    // Act
+    fireEvent.submit(comment().closest('form')!);
+
+    // Assert
+    expect(ratePost).toHaveBeenCalledTimes(1);
+  });
+
   it('counts the comment and refuses one over 280 characters before any request', async () => {
     // Arrange
     renderSheet();

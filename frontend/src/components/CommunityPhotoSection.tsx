@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
 
 import {
@@ -12,6 +11,7 @@ import { PhotoPickerButton } from './PhotoPickerButton';
 import { Button } from './ui/Button';
 import { CommunityCover } from './ui/CommunityCover';
 import { Sheet } from './ui/Sheet';
+import { requestErrorMessage } from '../lib/errorMessage';
 
 export const COMMUNITY_PHOTO_COPY = {
   removeTitle: 'Remove photo',
@@ -23,13 +23,7 @@ function messageOf(error: unknown, fallback: string): string {
   if (error instanceof AvatarImageError) {
     return error.message;
   }
-  if (isAxiosError<{ message?: string }>(error)) {
-    if (!error.response) {
-      return "Can't reach the server. Check your connection and try again.";
-    }
-    return error.response.data?.message ?? fallback;
-  }
-  return fallback;
+  return requestErrorMessage(error, fallback);
 }
 
 interface CommunityPhotoSectionProps {

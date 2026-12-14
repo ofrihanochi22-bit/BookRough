@@ -207,11 +207,8 @@ export function setCached(key: string, data: unknown, persist: boolean, startedA
   memory.delete(key);
   memory.set(key, { data, savedAt: Date.now(), persist });
   while (memory.size > MAX_MEMORY_ENTRIES) {
-    const leastRecent = memory.keys().next().value;
-    if (leastRecent === undefined) {
-      break;
-    }
-    memory.delete(leastRecent);
+    // The map is over its limit, so it is not empty and the first key exists.
+    memory.delete(memory.keys().next().value!);
   }
   if (persist) {
     scheduleWrite();

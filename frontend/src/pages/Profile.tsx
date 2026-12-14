@@ -24,22 +24,13 @@ import { cleanDisplayName, DISPLAY_NAME_MESSAGES } from '../lib/displayName';
 import { MY_STATS_COPY } from '../lib/statsCopy';
 import { REPLAY_LABEL } from '../lib/tutorialCopy';
 import { useAuthStore, type PublicUser, type StreamingService } from '../stores/auth';
+import { requestErrorMessage as messageOf } from '../lib/errorMessage';
 
 /** A full-width row to another place or flow: the Admin area, your stats, the walkthrough replay. */
 const SETTINGS_ROW =
   'flex min-h-14 w-full items-center gap-3 rounded-[22px] bg-surface px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 const NAME_MESSAGES: ReadonlySet<string> = new Set(Object.values(DISPLAY_NAME_MESSAGES));
-
-function messageOf(error: unknown, fallback: string): string {
-  if (isAxiosError<{ message?: string }>(error)) {
-    if (!error.response) {
-      return "Can't reach the server. Check your connection and try again.";
-    }
-    return error.response.data?.message ?? fallback;
-  }
-  return fallback;
-}
 
 /**
  * My Profile / Settings — docs/features/profile-settings.md §5.1 (UC-4, UC-3).

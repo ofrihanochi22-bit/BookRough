@@ -179,3 +179,21 @@ describe('openInSafari (open-in-safari.md §5.3)', () => {
     expect(onNotOpened).toHaveBeenCalledOnce();
   });
 });
+
+describe('browser.open', () => {
+  afterEach(() => {
+    window.location.hash = '';
+  });
+
+  it('navigates the window to the address it is given', () => {
+    // Arrange — jsdom performs fragment navigations, so one stands in for Safari's scheme.
+    const before = window.location.pathname;
+
+    // Act
+    browser.open('#opened-in-safari');
+
+    // Assert
+    expect(window.location.hash).toBe('#opened-in-safari');
+    expect(window.location.pathname).toBe(before);
+  });
+});
