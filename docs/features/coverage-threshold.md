@@ -8,7 +8,7 @@
 | **Use cases** | None directly — a quality gate over every UC (CLAUDE.md §10)       |
 | **Phase**     | 6 (CI + production hardening)                                      |
 | **Branch**    | `chore/coverage-threshold`                                         |
-| **Status**    | ☐ Spec approved · ☐ Implemented · ☐ Reviewed · ☐ Tested · ☐ Merged |
+| **Status**    | ☑ Spec approved · ☑ Implemented · ☐ Reviewed · ☐ Tested · ☐ Merged |
 
 ---
 
@@ -118,7 +118,9 @@ Nothing is unresolved.
 
 ## 9. Decisions log
 
-| Date       | Decision                                                        | Reason                                                                                                                                          |
-| ---------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-14 | Floors: **95% lines, 92% branches**, both packages              | The developer found 80% too low and left the figure to Claude; 90/85 is already met with ~9 points of slack, so it would not act as a gate (§3) |
-| 2026-12-14 | Keep `ops/backfillBandcampIds.ts` and test `readBandcampItemId` | The developer has not run the production backfill yet, so the script still has a job to do (§4.3)                                               |
+| Date       | Decision                                                                                                                                                                             | Reason                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Floors: **95% lines, 92% branches**, both packages                                                                                                                                   | The developer found 80% too low and left the figure to Claude; 90/85 is already met with ~9 points of slack, so it would not act as a gate (§3)                                             |
+| 2026-12-14 | Keep `ops/backfillBandcampIds.ts`; nothing to add                                                                                                                                    | The developer has not run the production backfill yet. On a closer look `readBandcampItemId` was already tested; only `main()`, the hand-run entry point, is uncovered, and §4.4 accepts it |
+| 2026-12-14 | One `requestErrorMessage` (`frontend/src/lib/errorMessage.ts`) replaces four identical `messageOf` copies (Admin Settings, Community Settings, Profile, the community photo section) | One tested helper rather than four copies of the same untested lines; no behaviour change                                                                                                   |
+| 2026-12-14 | The display-name empty-key branch is reachable                                                                                                                                       | A name of combining marks alone (`\u0301 \u0301`) passes the character rule and leaves an empty key, so it is tested, not deleted                                                           |

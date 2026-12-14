@@ -3,7 +3,8 @@ import { defineConfig } from 'vitest/config';
 import { coverageExclusions } from './vitest.shared.js';
 
 /**
- * The coverage gate (CLAUDE.md §10) — and the only place the 80% floor lives.
+ * The coverage gate (CLAUDE.md §10) — and the only place the backend's floors
+ * live: 95% of lines and 92% of branches (docs/features/coverage-threshold.md).
  *
  * Why a third config exists: the unit and integration suites run separately, by
  * design, because they have very different costs and the PR pipeline keeps them
@@ -30,7 +31,8 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: coverageExclusions,
       thresholds: {
-        lines: 80,
+        lines: 95,
+        branches: 92,
       },
     },
   },

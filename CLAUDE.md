@@ -342,7 +342,7 @@ Bad-path tests are not optional padding — for this project they are the point.
 
 ### Coverage threshold
 
-- **80% line coverage is enforced in CI** via the Vitest coverage reporter, and a drop below it fails the build and blocks the merge. It is measured over **every suite that exercises a package**, not one of them: the backend's floor runs both its unit and integration suites in a single pass (`backend/vitest.coverage.config.ts`), because measuring either alone reports 0% for files the other covers. Full reasoning in `docs/tests.md` §4.1.
+- **95% line coverage and 92% branch coverage are enforced in CI** in both packages via the Vitest coverage reporter, and a drop below either fails the build and blocks the merge. The bar sits above the "exemplary" 90% of Google's published coverage guidance and a few points under where both packages stand, so it trips on real erosion and not on a normal feature (docs/features/coverage-threshold.md, decided 2026-12-14). Lowering it needs a new recorded decision, never a change inside a feature PR. It is measured over **every suite that exercises a package**, not one of them: the backend's floor runs both its unit and integration suites in a single pass (`backend/vitest.coverage.config.ts`), because measuring either alone reports 0% for files the other covers. Full reasoning in `docs/tests.md` §4.1.
 - The threshold is a floor to catch untested branches, **not a target to game**. Never write an assertion-free test that merely executes a line to lift the number. If a file is genuinely not worth testing (generated Prisma client, config barrels, `main.tsx`), exclude it in the Vitest config with a comment explaining why — do not pad it with fake tests.
 
 ### CI gates (GitHub Actions)

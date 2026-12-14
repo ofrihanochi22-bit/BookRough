@@ -18,7 +18,7 @@ Defined in full in [CLAUDE.md §15](CLAUDE.md). No step begins at the code.
 | **1. Specification**        | `docs/features/<name>.md` from `docs/features/_TEMPLATE.md`                      | **Developer approves before Stage 2** |
 | **2. Implementation**       | The whole vertical slice, DB → API → UI                                          | —                                     |
 | **3. Review & improvement** | Naming, duplication, error handling, missing states — fixed _before_ tests exist | —                                     |
-| **4. Tests**                | Every good path and every bad path named in the spec                             | Suite green, coverage ≥ 80%           |
+| **4. Tests**                | Every good path and every bad path named in the spec                             | Suite green, coverage ≥ 95% / 92% br. |
 
 Only then: update this file, commit, push, open the PR. **Claude runs every git command; the developer reviews the diff and clicks Merge.**
 
