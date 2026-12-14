@@ -102,7 +102,7 @@ jobs:
       # No database: unit tests touch no I/O by definition.
       - name: Backend unit tests
         run: npm run test:unit --prefix backend
-      # The frontend has one suite, so its 80% floor is enforced right here.
+      # The frontend has one suite, so its floors (95% lines, 92% branches) are enforced right here.
       - name: Frontend unit and component tests, with the coverage floor
         run: npm run test:unit --prefix frontend
 
@@ -149,7 +149,7 @@ jobs:
         run: npm run prisma:deploy --prefix backend
       - name: Integration tests
         run: npm run test:integration --prefix backend
-      # The backend's 80% floor is measured here, over the unit and integration
+      # The backend's floors (95% lines, 92% branches) are measured here, over the unit and integration
       # suites together. Measuring either alone understates the other — see
       # backend/vitest.coverage.config.ts for why.
       - name: Backend coverage floor

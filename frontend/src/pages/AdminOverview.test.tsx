@@ -266,6 +266,24 @@ describe('Overview tab', () => {
     expect(screen.getByRole('meter', { name: 'Neon database' })).toBeInTheDocument();
   });
 
+  it('says so when a reading lists no deployments and no images', async () => {
+    // Arrange — a reading was posted, but both lists in it are empty.
+    const base = overview();
+    api.fetchAdminOverview.mockResolvedValue(
+      overview({
+        deployments: { ...base.vercel.deployments!, items: [] },
+        images: { ...base.vercel.images!, items: [] },
+      }),
+    );
+
+    // Act
+    renderOverview();
+
+    // Assert
+    expect(await screen.findByText('No production deployments.')).toBeInTheDocument();
+    expect(screen.getByText('No images in the registry.')).toBeInTheDocument();
+  });
+
   it('notes a dry run and labels its would-be deletions', async () => {
     // Arrange
     const dry = overview();

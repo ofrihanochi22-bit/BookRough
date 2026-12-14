@@ -27,6 +27,7 @@ import {
   taglineProblem,
   type AccentColor,
 } from '../lib/appSettings';
+import { requestErrorMessage } from '../lib/errorMessage';
 import { describeChange } from '../lib/settingsHistory';
 import { cleanLine, graphemeCount } from '../lib/textRules';
 import { useAuthStore } from '../stores/auth';
@@ -42,13 +43,7 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', {
 });
 
 function messageOf(error: unknown): string {
-  if (isAxiosError<{ message?: string }>(error)) {
-    if (!error.response) {
-      return "Can't reach the server. Check your connection and try again.";
-    }
-    return error.response.data?.message ?? 'Saving failed. Please try again.';
-  }
-  return 'Saving failed. Please try again.';
+  return requestErrorMessage(error, 'Saving failed. Please try again.');
 }
 
 /**

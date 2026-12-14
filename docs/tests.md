@@ -86,7 +86,8 @@ A pull request containing only happy-path tests is sent back for revision, regar
 
 ### 3.6. Coverage Threshold
 
-- **80% line coverage is enforced in CI** via the Vitest coverage reporter (v8 provider). Falling below it fails the build and blocks the merge. It is measured over *every* suite that exercises a package, not one of them — see §4.1.
+- **95% line coverage and 92% branch coverage are enforced in CI** in both packages, via the Vitest coverage reporter (v8 provider). Falling below either fails the build and blocks the merge. It is measured over *every* suite that exercises a package, not one of them — see §4.1.
+- **Why these numbers.** Google's published code-coverage guidance calls roughly 60% acceptable, 75% commendable and 90% exemplary. Measured on 2026-12-14, both packages already stood near 99% of lines, so a 90% floor would never have tripped. The floor sits a few points below the measured level instead: a normal feature PR, tested as §3 requires, moves the total by tenths of a point, while real erosion fails the build. The branch floor exists because uncaught error branches are exactly what §3.6 cares about. Lowering either number needs a new recorded decision (docs/features/coverage-threshold.md).
 - The threshold is a **floor that catches untested branches, not a target to be gamed**. Never write an assertion-free test whose only purpose is to execute a line and lift the number. Such a test is worse than no test: it consumes maintenance effort and provides false confidence.
 - Files genuinely not worth testing — the generated Prisma client, configuration barrels, `main.tsx` — are excluded in the Vitest config, each with a comment explaining why. Excluding a file is honest; padding it is not.
 
@@ -102,8 +103,8 @@ Triggered on every pull request targeting `main`. **All five jobs must pass befo
 |---|---|---|
 | `lint` | `npm run lint` | ESLint across both packages |
 | `typecheck` | `tsc --noEmit` | Type errors caught before runtime |
-| `test:unit` | `npm run test:unit` | Unit tests, both packages. The frontend's 80% floor is applied here, because the frontend has a single suite |
-| `test:integration` | `npm run test:integration` + `npm run test:coverage` | Supertest against a `postgres:16` service container running `music_app_test_db`, freshly migrated — followed by the backend's 80% floor, measured over both backend suites together |
+| `test:unit` | `npm run test:unit` | Unit tests, both packages. The frontend's floors (95% lines, 92% branches) are applied here, because the frontend has a single suite |
+| `test:integration` | `npm run test:integration` + `npm run test:coverage` | Supertest against a `postgres:16` service container running `music_app_test_db`, freshly migrated — followed by the backend's floors (95% lines, 92% branches), measured over both backend suites together |
 | `secrets` | `gitleaks git` (pinned Docker image) | Every commit reachable from the PR scanned for keys and tokens; reviewed false positives by fingerprint in `.gitleaksignore`; fails on zero commits scanned (`docs/features/production-hardening.md` §3.6) |
 
 Jobs run in parallel. Target wall-clock for the whole workflow is **under roughly three minutes**, so the feedback loop stays fast enough to actually use.

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPostComment, POST_TEXT_MESSAGES } from './postText.js';
+import {
+  checkDiscussionBody,
+  checkPostComment,
+  DISCUSSION_MESSAGES,
+  POST_TEXT_MESSAGES,
+} from './postText.js';
 
 describe('checkPostComment', () => {
   it.each([null, undefined, '', '   \n\t  '])('treats %j as no comment', (raw) => {
@@ -44,4 +49,26 @@ describe('checkPostComment', () => {
     // Assert
     expect(result).toEqual({ ok: false, message: POST_TEXT_MESSAGES.commentLength });
   });
+});
+
+/* docs/features/discussion-threads.md — the body rules, on their own */
+describe('checkDiscussionBody', () => {
+  it('accepts a cleaned body, keeping line breaks', () => {
+    // Act & Assert
+    expect(checkDiscussionBody('  Great pick\r\nagain  ')).toEqual({
+      ok: true,
+      value: 'Great pick\nagain',
+    });
+  });
+
+  it.each(['hi\u0007there', 'a\u200Bb', 'x\uE000'])(
+    'rejects %j for a character that is not printable',
+    (body) => {
+      // Act & Assert
+      expect(checkDiscussionBody(body)).toEqual({
+        ok: false,
+        message: DISCUSSION_MESSAGES.character,
+      });
+    },
+  );
 });

@@ -37,6 +37,7 @@ import { useRequest } from '../hooks/useRequest';
 import { isolate } from '../lib/bidi';
 import { memberCountLabel } from '../lib/communityCopy';
 import { isAdmin, memberActions, type MemberAction } from '../lib/communityRoles';
+import { requestErrorMessage } from '../lib/errorMessage';
 import { useAuthStore } from '../stores/auth';
 import { NotFound } from './NotFound';
 
@@ -54,13 +55,7 @@ function isNotFound(error: unknown): boolean {
 }
 
 function messageOf(error: unknown): string {
-  if (isAxiosError<{ message?: string }>(error)) {
-    if (!error.response) {
-      return "Can't reach the server. Check your connection and try again.";
-    }
-    return error.response.data?.message ?? 'Something went wrong.';
-  }
-  return 'Something went wrong.';
+  return requestErrorMessage(error, 'Something went wrong.');
 }
 
 type Confirmation =

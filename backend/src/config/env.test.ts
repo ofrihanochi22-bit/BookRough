@@ -117,6 +117,11 @@ describe('parseEnv', () => {
     );
   });
 
+  it('rejects a CORS_ORIGIN the URL parser cannot read at all', () => {
+    // 'localhost:5173' above parses (as a 'localhost:' scheme); this does not.
+    expect(() => parseEnv({ ...validEnv, CORS_ORIGIN: 'http://' })).toThrowError(/CORS_ORIGIN/);
+  });
+
   it.each(['production', 'development'])(
     'refuses the E2E Google stand-in under NODE_ENV=%s',
     (nodeEnv) => {

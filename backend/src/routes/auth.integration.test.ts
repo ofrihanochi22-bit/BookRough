@@ -154,6 +154,26 @@ describe('POST /api/auth/google', () => {
     });
   });
 
+  it('returns 413 with our own message for a JSON body over the 100 kB limit', async () => {
+    // Arrange
+    const oversized = JSON.stringify({ credential: 'x'.repeat(101 * 1024) });
+
+    // Act
+    const response = await request(app)
+      .post('/api/auth/google')
+      .set('Content-Type', 'application/json')
+      .send(oversized);
+
+    // Assert
+    expect(response.status).toBe(413);
+    expect(response.body).toEqual({
+      status: 'error',
+      code: 413,
+      message: 'The request body is too large.',
+    });
+    expect(verifyIdToken).not.toHaveBeenCalled();
+  });
+
   it('passes through other client-side body errors with their own status (415 charset)', async () => {
     // Act
     const response = await request(app)

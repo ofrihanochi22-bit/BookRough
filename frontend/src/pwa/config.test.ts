@@ -32,6 +32,43 @@ function imageContext(destination: string, sameOrigin: boolean) {
 const { workbox } = pwaOptions;
 const [apiRule, imageRule] = workbox?.runtimeCaching ?? [];
 
+/*
+ * The same functions run as imported, too: the module's own copies are what
+ * any app code would call, and they must answer exactly as the rebuilt ones do.
+ */
+describe('the matchers, as imported and as rebuilt for sw.js', () => {
+  it.each([
+    ['/api/communities', 'GET', true],
+    ['/api/auth/me', 'GET', true],
+    ['/api/health', 'GET', true],
+    ['/api/communities', 'POST', true],
+    ['/api/communities', 'GET', false],
+    ['/apiary', 'GET', true],
+  ] as const)('agree on the API rule for %s %s (same origin: %s)', (path, method, sameOrigin) => {
+    // Arrange
+    const request = context(path, method, sameOrigin);
+
+    // Act & Assert
+    expect(isCachedApiRead(request)).toBe(apiRead(request));
+  });
+
+  it.each([
+    ['image', false, true],
+    ['image', true, false],
+    ['script', false, false],
+  ] as const)(
+    'agree on the image rule for %s (same origin: %s) → %s',
+    (kind, sameOrigin, cached) => {
+      // Arrange
+      const request = imageContext(kind, sameOrigin);
+
+      // Act & Assert
+      expect(isRemoteImage(request)).toBe(cached);
+      expect(remoteImage(request)).toBe(cached);
+    },
+  );
+});
+
 describe('the API rule', () => {
   it.each([
     '/api/communities',

@@ -18,7 +18,7 @@ Defined in full in [CLAUDE.md §15](CLAUDE.md). No step begins at the code.
 | **1. Specification**        | `docs/features/<name>.md` from `docs/features/_TEMPLATE.md`                      | **Developer approves before Stage 2** |
 | **2. Implementation**       | The whole vertical slice, DB → API → UI                                          | —                                     |
 | **3. Review & improvement** | Naming, duplication, error handling, missing states — fixed _before_ tests exist | —                                     |
-| **4. Tests**                | Every good path and every bad path named in the spec                             | Suite green, coverage ≥ 80%           |
+| **4. Tests**                | Every good path and every bad path named in the spec                             | Suite green, coverage ≥ 95% / 92% br. |
 
 Only then: update this file, commit, push, open the PR. **Claude runs every git command; the developer reviews the diff and clicks Merge.**
 
@@ -4253,6 +4253,38 @@ Tests:
 cd frontend && npx vitest run src/api/posts.test.ts
 cd frontend && npm run test:unit
 ```
+
+---
+
+### Step 6.1z21 — A standard-based coverage floor (Phase 6 — CI quality gate, all UCs)
+
+Status: 🟡 In review (PR open, not merged)
+Branch: chore/coverage-threshold
+Spec: docs/features/coverage-threshold.md
+
+Goal: the 80% line floor was far below where both packages stand, so it never acted as a gate. Raise it to a bar based on a recognised standard, add a branch floor, and meet both through real tests or by deleting code nothing can reach.
+
+What I did:
+
+- **Floors: 95% of lines and 92% of branches, in both packages** — above the "exemplary" 90% of Google's published coverage guidance, and a few points under the measured level (the reasons are in spec §3). `backend/vitest.coverage.config.ts` and `frontend/vite.config.ts` set them, so `ci.yml` needed only its comments changed.
+- **Measured before:** backend 98.87% lines / 97.81% branches (both suites in one pass), frontend 98.48% / 95.76%. **After:** backend 99.37% / 98.53% (1,935 tests), frontend 99.22% / 96.36% (1,600 tests).
+- **Backend tests:** every controller `catch → next(error)` that no test reached (admin, auth, avatar, community, invitation, notification, ops, settings), through a small `src/test/handler.ts`; `requireAuth` and `optionalAuth` on a failed user lookup; the 413 for a JSON body over 100 kB; an unparseable `CORS_ORIGIN`; a display name of combining marks alone; a discussion body with a non-printable character; unparseable URLs in the metadata fetcher and the scraper.
+- **Frontend tests:** `api/stats.ts`; `prepareAvatar`'s crop, size and WebP/JPEG choice with the canvas stubbed; the PWA matchers as imported; `browser.open`; Community Settings' failed and offline saves and a failed Make admin; Admin Overview's empty lists; double submits in the rating sheet and the discussion composer.
+- **Code:** `frontend/src/lib/errorMessage.ts` (new) replaces four identical `messageOf` helpers in Admin Settings, Community Settings, Profile and the community photo section. `requestCache.ts` loses an eviction guard that can't be reached. Nothing left over from removed features (password auth, Odesli, i18n) turned up. The Bandcamp backfill stays, because it hasn't run in production yet.
+- **No new exclusions.** What stays uncovered, and why, is listed in spec §4.4–4.5.
+- **Docs:** CLAUDE.md §10, `docs/tests.md` with `docs/tests.docx`, and this file's stage table.
+- **Review:** `/code-review` found 2 nits, both fixed: the spec named scenarios that had no test (now §4.5 says what was left and why), and the new import sat outside its group.
+
+How to view & test:
+
+Nothing changes on screen. With Docker Desktop running and the local Postgres up (`docker compose up -d`):
+
+```bash
+cd backend && npx prisma generate && npm run test:coverage
+cd frontend && npm run test:unit
+```
+
+Each run ends with a coverage summary and fails if lines drop under 95% or branches under 92%. To see the gate trip, raise `lines` in either config above the printed figure and run it again (don't commit that).
 
 ---
 

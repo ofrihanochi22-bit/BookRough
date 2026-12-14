@@ -1,18 +1,20 @@
 import type { Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { publicSettings } from './settings.controller.js';
+import { runHandler } from '../test/handler.js';
+import { adminSettings, publicSettings } from './settings.controller.js';
 
-const { recordAppOpen, getPublicSettings, warn } = vi.hoisted(() => ({
+const { recordAppOpen, getPublicSettings, getAdminSettings, warn } = vi.hoisted(() => ({
   recordAppOpen: vi.fn(),
   getPublicSettings: vi.fn(),
+  getAdminSettings: vi.fn(),
   warn: vi.fn(),
 }));
 
 vi.mock('../services/appOpens.js', () => ({ recordAppOpen }));
 vi.mock('../services/appSettings.js', () => ({
   getPublicSettings,
-  getAdminSettings: vi.fn(),
+  getAdminSettings,
   updateSettings: vi.fn(),
 }));
 vi.mock('../utils/logger.js', () => ({
@@ -71,5 +73,35 @@ describe('publicSettings', () => {
     await vi.waitFor(() =>
       expect(warn).toHaveBeenCalledWith(expect.anything(), 'Could not count an app open'),
     );
+  });
+});
+
+/* docs/features/coverage-threshold.md §4.1 — an unexpected failure reaches the error handler */
+
+describe('settings failures', () => {
+  it('passes a failure to read the public settings to next and writes no response', async () => {
+    // Arrange
+    const failure = new Error('database down');
+    getPublicSettings.mockRejectedValue(failure);
+
+    // Act
+    const { res, next } = await runHandler(publicSettings);
+
+    // Assert
+    expect(next).toHaveBeenCalledWith(failure);
+    expect(res.json).not.toHaveBeenCalled();
+  });
+
+  it('passes a failure to read the admin settings to next and writes no response', async () => {
+    // Arrange
+    const failure = new Error('database down');
+    getAdminSettings.mockRejectedValue(failure);
+
+    // Act
+    const { res, next } = await runHandler(adminSettings);
+
+    // Assert
+    expect(next).toHaveBeenCalledWith(failure);
+    expect(res.json).not.toHaveBeenCalled();
   });
 });

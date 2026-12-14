@@ -39,8 +39,10 @@ export default defineConfig({
       // The frontend has a single suite, so the floor (CLAUDE.md §10) applies
       // directly here. The backend needs a separate merged-coverage config for
       // the same guarantee — see backend/vitest.coverage.config.ts.
+      // 95% of lines and 92% of branches: docs/features/coverage-threshold.md.
       thresholds: {
-        lines: 80,
+        lines: 95,
+        branches: 92,
       },
     },
   },

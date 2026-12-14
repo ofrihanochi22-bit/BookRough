@@ -540,6 +540,8 @@ describe('parseResultPage', () => {
       hrefs: [
         'http://open.spotify.com/track/insecure',
         'javascript:alert(1)',
+        // Not parseable as a URL at all.
+        'https://',
         'https://open.spotify.com.evil.io/track/x',
         `https://www.deezer.com/track/${'9'.repeat(2100)}`,
         'https://tidal.com/browse/track/1',
