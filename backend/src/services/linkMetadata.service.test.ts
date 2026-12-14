@@ -149,6 +149,7 @@ describe('fetchLinkMetadata — SoundCloud', () => {
     ['http://i1.sndcdn.com/cover.jpg', 'http'],
     [`https://i1.sndcdn.com/${'a'.repeat(2100)}.jpg`, 'too long'],
     [42, 'not a string'],
+    ['https://', 'not a parseable URL'],
   ])('drops a cover on %s (%s)', async (thumbnail: string | number, _why: string) => {
     // Arrange
     fetchMock.mockResolvedValue(json({ ...SOUNDCLOUD_OEMBED, thumbnail_url: thumbnail }));

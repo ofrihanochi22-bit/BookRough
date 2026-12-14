@@ -80,6 +80,15 @@ describe('checkDisplayName', () => {
     expect(checkDisplayName(name)).toEqual({ ok: false, message: DISPLAY_NAME_MESSAGES.character });
   });
 
+  it('rejects a name of combining marks alone, whose key would be empty', () => {
+    // Arrange — marks are allowed characters, but the key strips every one.
+    const name = '\u0301 \u0301';
+
+    // Act & Assert
+    expect(displayNameKey(name)).toBe('');
+    expect(checkDisplayName(name)).toEqual({ ok: false, message: DISPLAY_NAME_MESSAGES.character });
+  });
+
   it('rejects 20 graphemes that exceed 50 code points', () => {
     // Arrange — each family emoji is one grapheme but seven code points.
     const name = '👨‍👩‍👧‍👦'.repeat(8);
