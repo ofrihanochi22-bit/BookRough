@@ -111,11 +111,14 @@ Every row in §4.1 and §4.2 is a scenario; each asserts behaviour (a returned v
 
 ## 8. Open questions
 
-1. **Numbers** — 95% lines / 92% branches (recommended) or 90% / 85% (Google exemplary, looser)? — developer.
-2. **The Bandcamp backfill** — has it been run against production? Yes → delete the script; no → keep and test it. — developer.
+1. ~~Numbers~~ — decided 2026-12-14: 95% lines / 92% branches (§9).
+2. ~~The Bandcamp backfill~~ — decided 2026-12-14: not yet run in production, so the script stays and gains tests (§9).
+
+Nothing is unresolved.
 
 ## 9. Decisions log
 
-| Date | Decision | Reason |
-| ---- | -------- | ------ |
-|      |          |        |
+| Date       | Decision                                                        | Reason                                                                                                                                          |
+| ---------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Floors: **95% lines, 92% branches**, both packages              | The developer found 80% too low and left the figure to Claude; 90/85 is already met with ~9 points of slack, so it would not act as a gate (§3) |
+| 2026-12-14 | Keep `ops/backfillBandcampIds.ts` and test `readBandcampItemId` | The developer has not run the production backfill yet, so the script still has a job to do (§4.3)                                               |
