@@ -37,9 +37,9 @@ import { useRequest } from '../hooks/useRequest';
 import { isolate } from '../lib/bidi';
 import { memberCountLabel } from '../lib/communityCopy';
 import { isAdmin, memberActions, type MemberAction } from '../lib/communityRoles';
+import { requestErrorMessage } from '../lib/errorMessage';
 import { useAuthStore } from '../stores/auth';
 import { NotFound } from './NotFound';
-import { requestErrorMessage } from '../lib/errorMessage';
 
 interface SettingsData {
   community: PublicCommunity;

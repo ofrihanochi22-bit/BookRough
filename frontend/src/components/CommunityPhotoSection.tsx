@@ -7,11 +7,11 @@ import {
   type PublicCommunity,
 } from '../api/communities';
 import { AVATAR_COPY, AvatarImageError, prepareAvatar } from '../lib/avatarImage';
+import { requestErrorMessage } from '../lib/errorMessage';
 import { PhotoPickerButton } from './PhotoPickerButton';
 import { Button } from './ui/Button';
 import { CommunityCover } from './ui/CommunityCover';
 import { Sheet } from './ui/Sheet';
-import { requestErrorMessage } from '../lib/errorMessage';
 
 export const COMMUNITY_PHOTO_COPY = {
   removeTitle: 'Remove photo',

@@ -21,10 +21,10 @@ import { useDisplayNameStatus, type DisplayNameStatus } from '../hooks/useDispla
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { AVATAR_COPY, AvatarImageError, isUploadedAvatar, prepareAvatar } from '../lib/avatarImage';
 import { cleanDisplayName, DISPLAY_NAME_MESSAGES } from '../lib/displayName';
+import { requestErrorMessage as messageOf } from '../lib/errorMessage';
 import { MY_STATS_COPY } from '../lib/statsCopy';
 import { REPLAY_LABEL } from '../lib/tutorialCopy';
 import { useAuthStore, type PublicUser, type StreamingService } from '../stores/auth';
-import { requestErrorMessage as messageOf } from '../lib/errorMessage';
 
 /** A full-width row to another place or flow: the Admin area, your stats, the walkthrough replay. */
 const SETTINGS_ROW =

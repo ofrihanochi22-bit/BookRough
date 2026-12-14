@@ -27,13 +27,13 @@ import {
   taglineProblem,
   type AccentColor,
 } from '../lib/appSettings';
+import { requestErrorMessage } from '../lib/errorMessage';
 import { describeChange } from '../lib/settingsHistory';
 import { cleanLine, graphemeCount } from '../lib/textRules';
 import { useAuthStore } from '../stores/auth';
 import { useSettingsStore } from '../stores/settings';
 
 import { NotFound } from './NotFound';
-import { requestErrorMessage } from '../lib/errorMessage';
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',

@@ -8,7 +8,7 @@
 | **Use cases** | None directly — a quality gate over every UC (CLAUDE.md §10)       |
 | **Phase**     | 6 (CI + production hardening)                                      |
 | **Branch**    | `chore/coverage-threshold`                                         |
-| **Status**    | ☑ Spec approved · ☑ Implemented · ☐ Reviewed · ☐ Tested · ☐ Merged |
+| **Status**    | ☑ Spec approved · ☑ Implemented · ☑ Reviewed · ☑ Tested · ☐ Merged |
 
 ---
 
@@ -84,6 +84,20 @@ Nothing else qualifies. In particular the frontend `busy` guards are **not** dea
 **No new exclusions.** The existing ones stay, each already commented: backend `src/index.ts` (bootstrap), `src/generated/**`, `*.d.ts`, tests and `src/test/**` (`backend/vitest.shared.ts`); frontend `src/main.tsx`, `*.d.ts`, tests and `src/test/**` (`frontend/vite.config.ts`).
 
 Accepted uncovered code (left in the report, not excluded): `app.ts:31–37` (request logging, switched off under test by design), `env.ts:155–156` (`process.exit` on bad config at import), the backfill's `main()` if the script stays, and the E2E stand-in branches above. Together under 0.5% of the backend — the 95% floor has room for them, which is the point of not setting it at 99%.
+
+### 4.5. What was tested, and what was left (written after implementation)
+
+Tested, each asserting behaviour:
+
+- **Backend:** the controller `catch → next(error)` paths (admin, auth, avatar, community, invitation, notification, ops, settings) and `requireAuth` / `optionalAuth`; the 413 for a JSON body over 100 kB; an unparseable `CORS_ORIGIN`; a display name of combining marks alone (empty key); a discussion body with a non-printable character; an unparseable cover URL in the metadata fetcher and an unparseable href in the scraper.
+- **Frontend:** `api/stats.ts`; `prepareAvatar`'s crop, size, WebP and JPEG fallback and both failures; the PWA matchers as imported; `browser.open`; the shared `requestErrorMessage` (one helper now serves the four screens in §4.2's first row); Community Settings' failed save, offline save and failed Make admin; Admin Overview's empty deployment and image lists; the double-submit guard in the rating sheet and the discussion composer.
+
+Left uncovered, deliberately — each is under the floors' margin and none hides an untested user-visible failure:
+
+- **The other in-flight guards** (`EditCommentSheet`, `LinkCommentForm`, `InvitePanel`, `MyList`, `Notifications`, `Friends`, `CommunityFeed`, `CompleteProfile`, `CreateCommunity`). The same one-line pattern as the two tested; a test per copy would repeat the same assertion nine times.
+- **Race-only backend branches:** `linkScraper.service.ts:208` (Chromium finishes launching after the 12 s ceiling), `invite.service.ts:55` (a second token collision in a row), `communityChecks.service.ts:100` (a post deleted between two reads). Reaching them takes timing control a unit test would have to fake line by line.
+- **`squareImage.ts:76`** — a 256×256 WebP over 100 kB even at quality 40, which no real image produces.
+- **The remaining branch-only gaps** in both packages (the other side of a `??` or ternary).
 
 ## 5. Files changed
 
