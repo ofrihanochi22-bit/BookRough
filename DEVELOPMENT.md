@@ -4223,7 +4223,7 @@ cd frontend && npm run test:unit
 
 ### Step 6.1z20 — A new post shows in the offline feed (Phase 6 — UC-11, a fix to Step 6.2's O3)
 
-Status: 🟡 In review (PR open, not merged)
+Status: ✅ Done (merged in PR #119; O3 repeated on the iPhone on production, 2026-12-16: passed)
 Branch: fix/offline-feed-new-post
 Spec: docs/features/offline-feed-new-post.md
 
@@ -4354,7 +4354,7 @@ Tasks:
 - [x] Frontend: The update bar when a new version is waiting.
 - [x] Review: `/code-review` (7 findings, all fixed) and `/security-review` (no findings).
 - [x] Tests: unit, component, contract and E2E per spec §7.
-- [x] Tests: Manual — airplane mode on a real iPhone, O1–O6 and O8, on production (2026-12-07, developer): all passed. O1 was already met (the app was installed and signed in). One finding from O3: a post made just before going offline is missing from the offline feed, because posting adds it to the open screen only and never re-reads the feed, so the saved copy is the one from before the post. Fixed in Step 6.1z20 (docs/features/offline-feed-new-post.md); O3 is to be repeated on the iPhone after the merge.
+- [x] Tests: Manual — airplane mode on a real iPhone, O1–O6 and O8, on production (2026-12-07, developer): all passed. O1 was already met (the app was installed and signed in). One finding from O3: a post made just before going offline is missing from the offline feed, because posting adds it to the open screen only and never re-reads the feed, so the saved copy is the one from before the post. Fixed in Step 6.1z20 (docs/features/offline-feed-new-post.md); O3 was repeated on the iPhone on production after the merge (2026-12-16, developer): passed, the new post shows at the top of the offline feed.
 - [ ] Tests: Manual — at the next merge into `main`, confirm the update bar appears (O7).
 - [x] Tests: O9 (2026-12-07) — `/sw.js` on production is served with `cache-control: public, max-age=0, must-revalidate`.
 

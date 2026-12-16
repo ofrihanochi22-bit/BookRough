@@ -8,7 +8,7 @@
 | **Use cases** | UC-11 (posting), with the PWA's offline read (CLAUDE.md §16)       |
 | **Phase**     | 6                                                                  |
 | **Branch**    | `fix/offline-feed-new-post`                                        |
-| **Status**    | ☑ Spec approved · ☑ Implemented · ☑ Reviewed · ☑ Tested · ☐ Merged |
+| **Status**    | ☑ Spec approved · ☑ Implemented · ☑ Reviewed · ☑ Tested · ☑ Merged |
 
 ---
 
