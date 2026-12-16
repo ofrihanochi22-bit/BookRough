@@ -4258,7 +4258,7 @@ cd frontend && npm run test:unit
 
 ### Step 6.1z21 — A standard-based coverage floor (Phase 6 — CI quality gate, all UCs)
 
-Status: 🟡 In review (PR open, not merged)
+Status: ✅ Done (merged in PR #120)
 Branch: chore/coverage-threshold
 Spec: docs/features/coverage-threshold.md
 

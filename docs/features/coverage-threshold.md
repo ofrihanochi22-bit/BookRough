@@ -8,7 +8,7 @@
 | **Use cases** | None directly — a quality gate over every UC (CLAUDE.md §10)       |
 | **Phase**     | 6 (CI + production hardening)                                      |
 | **Branch**    | `chore/coverage-threshold`                                         |
-| **Status**    | ☑ Spec approved · ☑ Implemented · ☑ Reviewed · ☑ Tested · ☐ Merged |
+| **Status**    | ☑ Spec approved · ☑ Implemented · ☑ Reviewed · ☑ Tested · ☑ Merged |
 
 ---
 
