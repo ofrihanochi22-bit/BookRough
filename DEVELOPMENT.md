@@ -4288,6 +4288,28 @@ Each run ends with a coverage summary and fails if lines drop under 95% or branc
 
 ---
 
+### Step 6.1z22 — Production data reset before the friends launch (Phase 6 — UC-19 operations, no code changes)
+
+Status: ✅ Done
+Branch: docs/production-data-reset
+
+Goal: everything in production so far came from the developer's own use and from QA. Empty it before the link goes to real users, and make the developer's new account the one admin.
+
+What I did:
+
+- **Wipe (2026-12-16, on the developer's word in chat):** one transaction on Neon `production` (`br-rapid-fire-b93y6vci`) through the connector: `TRUNCATE` of all 18 application tables `RESTART IDENTITY CASCADE`, operational data included (`ops_snapshots`, `daily_app_opens`, `app_settings`, `setting_changes`). Before: 2 users (1 admin), 1 community, 8 posts, 12 notifications, 132 ops snapshots, 14 days of app opens. After: every table at 0 rows. `_prisma_migrations` (31 rows), the schema and the hand-written constraints are untouched, so no redeploy was needed. No backup branch was kept, by the developer's choice; Neon's 6-hour point-in-time restore was the only way back.
+- **Admin:** the developer signed up again through "Create account" and onboarded; that single row was given `role = 'ADMIN'` by id, directly in the database (CLAUDE.md §17). It is the only user and the only admin.
+- **Checked:** `/` and `/api/health` on `https://bookrough.vercel.app` answer 200 after the wipe.
+- **Side effects, expected:** Admin → Overview is empty until the next `/vercel-usage` and `/vercel-image-cleanup` runs and the next `prune-deployments` post. A device still signed in to a deleted account is signed out on its next request. An installed PWA may show the old feed from its cache while offline, until it reloads online.
+
+How to view & test:
+
+1. Open `https://bookrough.vercel.app/` signed in as the new account: Home has no communities, Recommendations and Notifications are empty.
+2. The Admin entry is visible; Admin → Users lists one user, Communities lists none, Settings has no history.
+3. In the Neon console (project `bookrough-frankfurt`, branch `production`), SQL Editor: `SELECT display_name, role FROM users;` returns one row with `ADMIN`.
+
+---
+
 ### Step 6.3a — Deployment storage (Phase 6, a fix to Step 6.3)
 
 Status: ✅ Done (post-merge checks S1–S5 in the spec)
